@@ -1,0 +1,455 @@
+import { Project, BudgetLog } from '../types';
+
+export interface LocalGovStrategy {
+  id: string;
+  num: number;
+  title: string;
+  strategy: string;
+  kpis: string[];
+  department: string;
+}
+
+export const SILA_STRATEGIES: LocalGovStrategy[] = [
+  {
+    id: "sila_strat_1",
+    num: 1,
+    title: "ประเด็นที่ 1 การพัฒนาและปรับปรุงระบบสาธารณูปโภค",
+    strategy: "ก่อสร้าง ปรับปรุงเส้นทางคมนาคม ระบบระบายน้ำ ไฟฟ้าสาธารณะ และโครงข่ายอัจฉริยะ",
+    kpis: ["ร้อยละถนนที่ได้มาตรฐาน ≥80%", "จำนวนจุดส่องสว่างค่ำคืนครอบคลุม ≥90%"],
+    department: "กองช่าง"
+  },
+  {
+    id: "sila_strat_2",
+    num: 2,
+    title: "ประเด็นที่ 2 การพัฒนาหมู่บ้านและชุมชนให้เข้มแข็ง",
+    strategy: "พัฒนาและส่งเสริมระบบความปลอดภัย การป้องกันยาเสพติด และสมานฉันท์ชุมชน",
+    kpis: ["จำนวนชุมชนเข็มแข็งผ่านเกณฑ์ ≥10 แห่ง", "คดีอาชญากรรมลดลงไม่น้อยกว่าร้อยละ 20"],
+    department: "สำนักปลัดเทศบาล"
+  },
+  {
+    id: "sila_strat_3",
+    num: 3,
+    title: "ประเด็นที่ 3 การสร้างความยั่งยืนและสิ่งแวดล้อม",
+    strategy: "สร้างสังคมมิตรกับสิ่งแวดล้อม พัฒนาระบบบำบัด สระน้ำ คัดแยกขยะชุมชนแบบครบวงจร",
+    kpis: ["ปริมาณขยะมูลฝอยลดลงไม่น้อยกว่าร้อยละ 20", "จำนวนพื้นที่สีเขียวสวนสาธารณะเพิ่มขึ้น"],
+    department: "กองสาธารณสุขและสิ่งแวดล้อม"
+  },
+  {
+    id: "sila_strat_4",
+    num: 4,
+    title: "ประเด็นที่ 4 การพัฒนาระบบสุขภาพและสาธารณสุข",
+    strategy: "พัฒนาส่งเสริมงานสาธารณสุขชุมชน การป้องกันควบคุมอุบัติภัยและสุขภาพเบื้องต้น",
+    kpis: ["ประชากรเข้าถึงบริการสุขภาพเบื้องต้นอย่างน้อยร้อยละ 95"],
+    department: "กองสาธารณสุขและสิ่งแวดล้อม"
+  },
+  {
+    id: "sila_strat_5",
+    num: 5,
+    title: "ประเด็นที่ 5 การพัฒนาการศึกษาและกีฬา",
+    strategy: "ส่งเสริมและบำรุงการศึกษาขั้นพื้นฐาน นันทนาการ สนามกีฬา และศูนย์พัฒนาเด็กเล็ก",
+    kpis: ["ผลสัมฤทธิ์คุณภาพการศึกษาของศูนย์เด็กเล็กผ่านเกณฑ์ ร้อยละ 85"],
+    department: "กองการศึกษา"
+  }
+];
+
+export const CHAIYAPHUM_STRATEGIES: LocalGovStrategy[] = [
+  {
+    id: "c_strat_1",
+    num: 1,
+    title: "การพัฒนาการศึกษา ศาสนา วัฒนธรรม และการกีฬา อบจ. ชัยภูมิ",
+    strategy: "สนับสนุน พัฒนา ปรับปรุงสิ่งอำนวยความสะดวก อาคารเรียน และหลังคาโดมอเนกประสงค์เพื่อการเรียนรู้",
+    kpis: [
+      "อาคารอเนกประสงค์ที่ปลอดภัย มั่นคง ได้มาตรฐาน ร้อยละ 80",
+      "ร้อยละ 80 ของครู นักเรียน มีความพึงพอใจการใช้พื้นที่"
+    ],
+    department: "กองการศึกษา ศาสนาและวัฒนธรรม"
+  },
+  {
+    id: "c_strat_2",
+    num: 2,
+    title: "การสร้างความเข้มแข็งของชุมชนและพัฒนาคุณภาพชีวิตประชากร",
+    strategy: "รักษาความสงบเรียบร้อยและความปลอดภัยในชีวิต ยกระดับการติดตั้งกล้องและโคมไฟ LED โซล่าเซลล์",
+    kpis: [
+      "ร้อยละ 80 ของสายทางได้รับการติดตั้งโคมไฟส่องสว่างโซล่าเซลล์",
+      "จัดงานกิจกรรมผู้สูงอายุดัชนีความสุขและสุขภาพกายเฉลี่ยร้อยละ 80"
+    ],
+    department: "กองสวัสดิการสังคม"
+  },
+  {
+    id: "c_strat_3",
+    num: 3,
+    title: "การพัฒนาด้านการท่องเที่ยวของ อบจ. ชัยภูมิ",
+    strategy: "สนับสนุนส่งเสริมการจัดกิจกรรมกระตุ้นท่องเที่ยว มอหินขาว พัฒนาพื้นที่สี่แยกห้วยชัน และสุขาส่วนร่วม",
+    kpis: [
+      "จำนวนนักท่องเที่ยวเติบโตอย่างน้อยร้อยละ 10 ยอดจำหน่ายสินค้าขยายตัว"
+    ],
+    department: "สำนักปลัด อบจ."
+  },
+  {
+    id: "c_strat_4",
+    num: 4,
+    title: "การพัฒนาโครงสร้างพื้นฐานและเพิ่มมูลค่าผลผลิตทางการเกษตร",
+    strategy: "ปรับปรุงถนนหินคลุก ยางมะตอย ทางสัญจร และดำเนินการขุดลอกห้วยสระเสลาและหนองอ้อเพื่อแก้ภัยแล้ง",
+    kpis: [
+      "เกษตรกรร้อยละ 80 มีความพึงพอใจ ขนส่งสินค้าได้รวดเร็วทันตลาด",
+      "ขยายตัวปริมาณความจุกักเก็บน้ำเพิ่มขึ้นร้อยละ 20"
+    ],
+    department: "กองช่าง"
+  },
+  {
+    id: "c_strat_5",
+    num: 5,
+    title: "การบริหารจัดการบ้านเมืองที่ดี",
+    strategy: "ปรับปรุงและพัฒนาอาคารศาลาประชาคม เพื่อรองรับงานอบรม สานสัมพันธ์และเวทีวิชาการชุมชน",
+    kpis: [
+      "ร้อยละ 80 ของประชากรได้ใช้ประโยชน์จากพื้นที่สานประชามติ มีธรรมาภิบาลคุณธรรมโปร่งใส"
+    ],
+    department: "สำนักปลัด อบจ."
+  }
+];
+
+export const SILA_PROJECTS: Project[] = [
+  {
+    id: "sila_pj_1",
+    title: "โครงการก่อสร้างถนนคอนกรีตเสริมเหล็กในตำบลศิลา",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองช่าง",
+    strategyId: "sila_strat_1",
+    budgetRequested: 2500000,
+    budgetApproved: 2500000,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "โครงการก่อสร้างและยกระดับถนน คสล. เพื่ออำนวยความสะดวกในการติดต่อทำธุรกรรมและคมนาคม",
+    kpi: "ร้อยละถนนที่ได้มาตรฐานคมนาคมสมบูรณ์",
+    target: "ถนน คสล. กว้าง 6 ม. ยาว 500 ม.",
+    objective: "เพื่อยกระดับโครงสร้างถนนสายรองให้เข้าสู่คุณภาพชีวิตที่ดีและปลอดภัย",
+    expectedResults: "ประชาชนในชุมชนกว่า 400 ครัวเรือนสัญจรได้ปลอดภัยและรวดเร็วขึ้น",
+    isContinuous: false,
+    b71: 2500000,
+    b72: 0,
+    b73: 0,
+    b74: 0,
+    b75: 0,
+    q1: true, q2: true, q3: false, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "sila_pj_2",
+    title: "โครงการติดตั้งประทีปไฟ LED ส่องสว่างอัจฉริยะ (Smart LED)",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองช่าง",
+    strategyId: "sila_strat_1",
+    budgetRequested: 1800000,
+    budgetApproved: 1800000,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "ติดตั้งระบบส่องสว่าง LED ประหยัดพลังงานในโค้งเสี่ยงเลี่ยงอุบัติเหตุ",
+    kpi: "จำนวนเสาโคมไฟที่ติดตั้งเสร็จสิ้น",
+    target: "ติดตั้งโคมไฟ LED โซล่าเซลล์ 200 จุด",
+    objective: "เพื่อลดอัตราคดีชิงทรัพย์และอุบัติเหตุมืดขมุกขมัวยามวิกาล",
+    expectedResults: "ทัศนวิสัยสว่างสดใสขึ้น คดีและเหตุผิดปกติลดลงร้อยละ 80",
+    isContinuous: false,
+    b71: 1800000,
+    b72: 0,
+    b73: 0,
+    b74: 0,
+    b75: 0,
+    q1: true, q2: false, q3: false, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "sila_pj_3",
+    title: "โครงการส่งเสริมและยกระดับกลุ่มอาชีพศิลปวิสาหกิจ",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "สำนักปลัดเทศบาล",
+    strategyId: "sila_strat_2",
+    budgetRequested: 1000000,
+    budgetApproved: 1000000,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "การอบรมทักษะเชิงลึก จัดหาแพลตฟอร์มตลาดออนไลน์ สำหรับสตรีกลุ่มทอผ้าลายศิลา",
+    kpi: "ดัชนีรายได้ครัวเรือนที่เพิ่มขึ้นของสมาชิก",
+    target: "กลุ่มขับเคลื่อนอาชีพ 5 กลุ่มสังกัด",
+    objective: "เพื่อกระจายรายได้และลดปัญหาการละทิ้งถิ่นฐานของเยาวชนไปเมืองหลวง",
+    expectedResults: "เกิดเม็ดเงินสะสมในท้องถิ่นเพิ่มขึ้นร้อยละ 15 ถักทอวัฒนธรรมทนทาน",
+    isContinuous: true,
+    b71: 500000,
+    b72: 500000,
+    b73: 0,
+    b74: 0,
+    b75: 0,
+    q1: true, q2: true, q3: true, q4: true,
+    sourceOfBudget: "เงินอุดหนุนทั่วไป"
+  },
+  {
+    id: "sila_pj_4",
+    title: "โครงการศูนย์บริหารคัดแยกและบำบัดขยะเปียกชีวภาพ",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองสาธารณสุขและสิ่งแวดล้อม",
+    strategyId: "sila_strat_3",
+    budgetRequested: 2400000,
+    budgetApproved: 2400000,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "จัดโครงการรณรงค์คัดแยกขยะแห้ง พลาสติก ขยะแห้งมีราคา และคัดแยกแก๊สปุ๋ยหมักชีวภาพสู่อาหารพืช",
+    kpi: "ร้อยละปริมาณขยะรวมป้อนเข้าสู่หลุมฝังกลบ",
+    target: "ลดปริมาณขยะมูลฝอยค้างคาในเทศบาลเมืองศิลาลงร้อยละ 20",
+    objective: "วิเคราะห์ส่งเสริมนโยบายคาร์บอนต่ำ (Low-Carbon Town) และสุขลักษณะที่ดี",
+    expectedResults: "ปริมาณมลพิษแก๊สติดไฟและขยะเกะกะสายตาลดลงเป็นเมืองที่สวยงามน่าอยู่",
+    isContinuous: true,
+    b71: 800000,
+    b72: 800000,
+    b73: 800000,
+    b74: 0,
+    b75: 0,
+    q1: false, q2: true, q3: true, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "sila_pj_5",
+    title: "โครงการดูแลสุขภาพเชิงรุกและดูแลประคับประคองผู้สูงอายุ",
+    type: "ผ.02",
+    status: "submitted",
+    projectStatus: "initial",
+    department: "กองสาธารณสุขและสิ่งแวดล้อม",
+    strategyId: "sila_strat_4",
+    budgetRequested: 3000000,
+    budgetApproved: 0,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "การจัดสรรเจ้าหน้าที่พยาบาลเยี่ยมบ้าน ตรวจวัดระดับน้ำตาล ความดัน และประคับประคองผู้ป่วยนอนติดเตียง",
+    kpi: "ร้อยละความทั่วถึงของฐานข้อมูลสถิติผู้ป่วยติดเตียง",
+    target: "ผู้รับการดูแลอย่างน้อย 500 รายในรอบบิลปี",
+    objective: "เพื่อมอบสวัสดิการส่งเสริมสิทธิมนุษยชนความยุติธรรมผู้สูงอายุ",
+    expectedResults: "ผู้สูงอายุมีดัชนีสุขภาพที่ดีขึ้น ได้รับการบรรเทาความยากลำบาก",
+    isContinuous: true,
+    b71: 600000,
+    b72: 600000,
+    b73: 600000,
+    b74: 600000,
+    b75: 600000,
+    q1: true, q2: true, q3: true, q4: true,
+    sourceOfBudget: "เงินอุดหนุนทั่วไป"
+  }
+];
+
+export const CHAIYAPHUM_PROJECTS: Project[] = [
+  {
+    id: "obc_edu_01",
+    title: "โครงการก่อสร้างอาคารอเนกประสงค์ขนาดเล็กมีชั้นลอย โรงเรียนเกษตรสมบูรณ์วิทยาคม",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองการศึกษา ศาสนาและวัฒนธรรม",
+    strategyId: "c_strat_1",
+    budgetRequested: 7289000,
+    budgetApproved: 7289000,
+    fiscalYear: 2573,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "จัดก่อสร้างอาคารมาตรฐานเพื่อจัดสรรให้โรงเรียนมีลานกิจกรรมที่ยืดหยุ่นทางวิชาการและศิลปะ",
+    kpi: "ร้อยละความสำเร็จจัดตั้งอาคารตรงระยะเวลา",
+    target: "ก่อสร้างอาคารเอนกประสงค์ 1 หลัง แบบแปลน สน.คท.",
+    objective: "เพื่อให้เด็กเรียน ครู มีอาคารที่ปลอดภัยตามวิศวกรรมกรรมระดับสากล",
+    expectedResults: "เด็กนักเรียนมีความสุข ปลอดภัย ได้เรียนเสริมทฤษฎีในห้องกว้างขวางมีชั้นลอย",
+    isContinuous: false,
+    b71: 0, b72: 0, b73: 7289000, b74: 0, b75: 0,
+    q1: true, q2: true, q3: false, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_edu_02",
+    title: "โครงการก่อสร้างหลังคาโดมอเนกประสงค์ โรงเรียนโป่งนกประชาสามัคคี",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองการศึกษา ศาสนาและวัฒนธรรม",
+    strategyId: "c_strat_1",
+    budgetRequested: 2972000,
+    budgetApproved: 2972000,
+    fiscalYear: 2573,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "การก่อสร้างเหล็กโดมสูงบังรังสีแสงอาทิตย์ในการจัดเวทีกีฬาและกิจกรรมหน้าเสาธงกลางแจ้ง",
+    kpi: "จำนวนโดมที่ส่งมอบสำเร็จได้ขนาดสัดสวน",
+    target: "โดมกว้าง 20.00 ม. ยาว 54.00 ม.",
+    objective: "ลดปัญหาโรคลมแดดในนักเรียน ยกระดับพื้นที่กีฬาอเนกประสงค์ในล่ม",
+    expectedResults: "เด็กนักเรียนมีลานทำยิมนาสติก ซ้อมฟุตซอลที่สมบูรณ์แบบปลอดภัยร่มเย็น",
+    isContinuous: false,
+    b71: 0, b72: 0, b73: 2972000, b74: 0, b75: 0,
+    q1: true, q2: true, q3: false, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_safe_01",
+    title: "โครงการติดตั้งประทีปโคมไฟโซล่าเซลส์อัจฉริยะ บนเส้นทางคมนาคมเสี่ยงสัญจรบ้านเล่า-บ้านนาวัง",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองช่าง",
+    strategyId: "c_strat_2",
+    budgetRequested: 500000,
+    budgetApproved: 500000,
+    fiscalYear: 2572,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "ติดตั้งระบบส่องสว่างประทีปพลังงานจากดวงอาทิตย์ All-In-One บนสายทางมืดขมุกขมัวเสี่ยงอุบัติเหตุ",
+    kpi: "จำนวนเสาส้มปอยและประทีปสว่างสำเร็จในรอบแผน",
+    target: "โคมไฟโซล่าเซลล์ 60W พร้อมเสาสูง 6 เมตร จำนวน 8 ชุด",
+    objective: "เพื่อลดอัตราอุบัติเหตุมรณะจากการเดินทางยามวิกาลและช่วงฝนตกหมอกควันหนาทางโค้ง",
+    expectedResults: "ประชาชนขับรถแลกเปลี่ยนผลผลิตการค้าสว่างสะดวกสบาย คาบอุบัติเหตุในตำบลลดลงเกือบร้อยละ 90",
+    isContinuous: false,
+    b71: 0, b72: 500000, b73: 0, b74: 0, b75: 0,
+    q1: true, q2: false, q3: false, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_social_01",
+    title: "โครงการอนุรักษ์จัดมวลบุญประเพณีวันกตัญญูผู้สูงอายุ อบจ. ชัยภูมิ",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองสวัสดิการสังคม",
+    strategyId: "c_strat_2",
+    budgetRequested: 15000000,
+    budgetApproved: 15000500,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "การจัดสัมมนา เคารพรดน้ำขอพร ร่มโพธิ์ร่มไทร และส่งเวทีตรวจคัดกรองเบาหวานความดันชุมชน",
+    kpi: "จำนวนผู้ร่มโพธิ์เข้าร่วมสืบสานประเพณีศักดิ์สิทธิ์",
+    target: "ผู้สูงอายุ 2,000 รายต่อปีงบประมาณได้รับการตรวจและกิจกรรมสันทนาการ",
+    objective: "สืบสานศรัทธาจรรยาบรรณไทย ปลดวิกฤติความเหงาโดดเดี่ยวของผู้สูงวัย",
+    expectedResults: "ประชากรในชัยภูมิร้อยความรักผูกพันและรักษาสายใยครอบครัวให้เข้มแข็งรักษ์บ้านเกิด",
+    isContinuous: true,
+    b71: 3000000, b72: 3000000, b73: 3000000, b74: 3000000, b75: 3000000,
+    q1: true, q2: true, q3: true, q4: true,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_tour_01",
+    title: "โครงการส่งเสริมนวัตกรรมเปิดหน้าด่านการท่องเที่ยวมอหินขาว ชัยภูมิ",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "สำนักปลัด อบจ.",
+    strategyId: "c_strat_3",
+    budgetRequested: 5000000,
+    budgetApproved: 5000000,
+    fiscalYear: 2571,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "การจัดเทศกาลเคาท์ดาวน์สากล งานแสดงคอนเสิร์ต นิทรรศการมรดกทางหิน มรดกโลกมอหินขาว",
+    kpi: "อัตราการขยายตัวทางการเติบโตของจำนวนนักค้าและนักเดินทางปีงบประมาณ",
+    target: "เทศกาลส่งท้ายปีเก่าต้อนรับปีใหม่ในแหล่งท่องเที่ยวมอหินขาวดักตลอดยี่สิบสี่ชั่วโมง",
+    objective: "ตอกย้ำอัตลักษณ์เมืองท่องเที่ยวสวยงามของจังหวัดขยายการจ้างงานของประชากร",
+    expectedResults: "มีเม็ดเงินการเติบโตร้อยละ 10 ไปถึงกลุ่มผู้ค้าชาวบ้าน สวนเกษตร และรีสอร์ทท้องถิ่นมีสิทธิมีปาน",
+    isContinuous: true,
+    b71: 1000000, b72: 1000000, b73: 1000000, b74: 1000000, b75: 1000000,
+    q1: false, q2: false, q3: false, q4: true,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_tour_02",
+    title: "โครงการศึกษาปรับตกแต่งภูมิสถาปัตยกรรมสี่แยกบ้านห้วยชัน ต.นาฝาย อ.เมือง ชัยภูมิ เพื่อการค้าการสัญจร",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "สำนักปลัด อบจ.",
+    strategyId: "c_strat_3",
+    budgetRequested: 6301000,
+    budgetApproved: 6301000,
+    fiscalYear: 2572,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "ก่อสร้างอาคารสินค้าจำหน่ายของที่ระลึกของกลุ่มสตรี รางระบายน้ำรอบพื้นที่ ลานจอดบล็อคหญ้า สุขาชาย/หญิง",
+    kpi: "ร้อยละความพึงพอใจการใช้จุดแวะพักริมน้ำและสุขาทางเทอร์มินัล",
+    target: "อาคารร้ายค้าสี่แยกห้วยชันขนาด 5x40 ม. 2 หลัง สุขาหญ้าบล็อคจอดรถกว้าง 5,652 ตร.ม.",
+    objective: "แก้ปัญหาอุบัติเหตุจราจรสี่แยกหลักพิกัดชุมชนด้วยการยกระดับภูมิทัศน์สวยงามน่าพัก",
+    expectedResults: "นักท่องเที่ยวและเกษตรกรมีสถานีระงับพักผ่อนระหว่างทาง ปลดล็อกรายกลุ่มส้ม มะนาว หญ้าแฝกขายตรง",
+    isContinuous: false,
+    b71: 0, b72: 6301000, b73: 0, b74: 0, b75: 0,
+    q1: true, q2: true, q3: false, q4: false,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_infra_01",
+    title: "โครงการปรับปรุงผิวจราจรหินคลุกสายบ้านนาระยะ ต.วังทอง ถึงบ้านหนองกระทุ่มทอง อ.ภักดีชุมพล ชัยภูมิ",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "กองช่าง",
+    strategyId: "c_strat_4",
+    budgetRequested: 500000,
+    budgetApproved: 500000,
+    fiscalYear: 2574,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "ยกระดับจากหุบหลุมดินโคลนลูกรังเป็นหินคลุกบดอัดแน่นรับน้ำหนักขนมันอ้อยข้าวสารช่วงมรสุมฝนตก",
+    kpi: "ระยะทางสายคมนาคมที่ปรับปรุงหินคลุกได้เสถียรกว้าง 5 เมตร",
+    target: "ผิวหินคลุกหนา 15 ซม. ยาว 550.00 เมตร หินไม่น้อยกว่า 412.50 ลบ.ม.",
+    objective: "อำนวยความสะดวกในการไหลผ่านทางเกษตรปลอดภัยเชื่อมโยงอำเภอภักดีชุมชน",
+    expectedResults: "รถจักรและสิบล้อชาวนาไม่ติดซ่ม ไม่เสียหายมูลค่าความชื้นเดินทางรวดเร็วทันขาย",
+    isContinuous: false,
+    b71: 0, b72: 0, b73: 0, b74: 500000, b75: 0,
+    q1: false, q2: false, q3: true, q4: true,
+    sourceOfBudget: "งบ อปท."
+  },
+  {
+    id: "obc_gov_01",
+    title: "โครงการพินออกแบบและปรับปรุงอาคารศาลาประชาคม จังหวัดชัยภูมิ (ระยะที่ 2)",
+    type: "ผ.02",
+    status: "approved",
+    projectStatus: "initial",
+    department: "สำนักปลัด อบจ.",
+    strategyId: "c_strat_5",
+    budgetRequested: 1542000,
+    budgetApproved: 1542000,
+    fiscalYear: 2574,
+    createdBy: "system",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    description: "งานปรับปรุงเปลี่ยนหน้าต่างกระจก เพดานฝ้า งานสีกำแพงอาคารประชาสัมพันธ์ อบท. เพื่อเป็นศูนย์รวมสานประชานิพนธ์แผนดำเนินงาน",
+    kpi: "เปอร์เซ็นต์ตรวจรับงานจัดจ้าง อบจ. สมบูรณ์ตามวิศวกรรมสถาปัตย์",
+    target: "ฝ้าเพดาน 926 ตร.ม. อลูมิเนียมกระจกใสหนา 6 มม. พท. 133 ตร.ม. งานสีทา พท. 1,983 ตร.ม. สมบูรณ์",
+    objective: "เพื่อเฉลิมฉลองมาตรฐานศูนย์กลางการจัดจ้าง จัดเรียนรู้ จัดแผนงาน อปท. คุณธรรมสูงสุด",
+    expectedResults: "ได้ศาลาเอนกประสงค์สาธารณะที่กว้างขวาง สว่างไสว สะอาด ปลอดภัย สำหรับรองรับสานสามัคคี",
+    isContinuous: false,
+    b71: 0, b72: 0, b73: 0, b74: 1542000, b75: 0,
+    q1: false, q2: true, q3: true, q4: false,
+    sourceOfBudget: "งบ อปท."
+  }
+];
+
+export const getStrategiesByOrg = (orgId: 'sila' | 'chaiyaphum'): LocalGovStrategy[] => {
+  return orgId === 'sila' ? SILA_STRATEGIES : CHAIYAPHUM_STRATEGIES;
+};
+
+export const loadInitialProjects = (orgId: 'sila' | 'chaiyaphum'): Project[] => {
+  return orgId === 'sila' ? SILA_PROJECTS : CHAIYAPHUM_PROJECTS;
+};

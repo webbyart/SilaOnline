@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && (
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData().role == 'admin') || 
+        (request.auth.token.email == "artkitthana.kh@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+    
+    function isApproved() {
+      return isAuthenticated() && (
+        isAdmin() || 
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData().status == 'approved')
+      );
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && 
+                    (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status'])));
+    }
+
+    // Projects collection
+    match /projects/{projectId} {
+      allow read: if isApproved();
+      allow create: if isApproved();
+      allow update: if isApproved() && (
+        isAdmin() || 
+        (resource.data.createdBy == request.auth.uid && !(resource.data.status in ['approved', 'rejected'])) ||
+        (getUserData().role in ['director', 'strategy', 'executive'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'budgetApproved', 'comment']))
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && 
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create: if isAuthenticated(); // Systems or other users can create notifications
+    }
+
+    // Budget Logs
+    match /budget_logs/{logId} {
+      allow read: if isApproved();
+      allow create: if isApproved();
+    }
+
+    // Progress Reports
+    match /progress_reports/{reportId} {
+      allow read: if isApproved();
+      allow create: if isApproved();
+      allow update: if isApproved();
+    }
+  }
+}

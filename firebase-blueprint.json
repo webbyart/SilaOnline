@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["staff", "director", "strategy", "executive", "admin"] },
+        "department": { "type": "string" },
+        "position": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "status"]
+    },
+    "Project": {
+      "title": "Development Project",
+      "description": "Project details for local development plan",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string", "enum": ["ผ.01", "ผ.02", "ผด.01", "ผด.02"] },
+        "status": { "type": "string", "enum": ["draft", "submitted", "reviewed", "approved", "rejected"] },
+        "projectStatus": { "type": "string", "enum": ["initial", "additional", "changed", "corrected"] },
+        "department": { "type": "string" },
+        "strategyId": { "type": "string" },
+        "budgetRequested": { "type": "number" },
+        "budgetApproved": { "type": "number" },
+        "fiscalYear": { "type": "integer" },
+        "quarter": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" },
+        "kpi": { "type": "string" },
+        "target": { "type": "string" }
+      },
+      "required": ["title", "type", "status", "department", "budgetRequested"]
+    },
+    "BudgetLog": {
+      "title": "Budget Adjustment Log",
+      "description": "History of budget changes for a project",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "previousAmount": { "type": "number" },
+        "newAmount": { "type": "number" },
+        "changeType": { "type": "string", "enum": ["request", "adjust", "transfer", "cut"] },
+        "reason": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ProgressReport": {
+      "title": "Progress Report",
+      "description": "Monthly or quarterly progress updates",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "period": { "type": "string" },
+        "status": { "type": "string", "enum": ["not_started", "ongoing", "completed", "cancelled", "no_budget"] },
+        "percentage": { "type": "number" },
+        "details": { "type": "string" },
+        "reportedBy": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Development projects"
+    },
+    "/budget_logs/{logId}": {
+      "schema": "BudgetLog",
+      "description": "Budget change history"
+    },
+    "/progress_reports/{reportId}": {
+      "schema": "ProgressReport",
+      "description": "Project progress reports"
+    }
+  }
+}
